@@ -46,6 +46,11 @@
   #grid100 div{aspect-ratio:1;border:1px solid #999;border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 11px ui-monospace,monospace}
   .legend{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px;line-height:1.7}
   .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px}
+  textarea.code{width:100%;min-height:170px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#111;resize:vertical}
+  pre.out{background:#111;color:#f4f4f4;border-radius:12px;padding:14px 16px;min-height:64px;font:15px/1.5 ui-monospace,monospace;white-space:pre-wrap;margin:12px 0 0}
+  #codeStatus{font-weight:600;min-height:24px;margin-top:10px}
+  .exhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  .exhead .n{font-family:ui-monospace,monospace;font-size:13px}
   footer{border-top:3px solid var(--ink);padding:12px 24px;font-family:ui-monospace,monospace;font-size:12px}
   code{font-family:ui-monospace,monospace;background:#e2e2e2;padding:0 4px}
   .start{border:2px dashed #111;background:#fff;padding:12px 16px;border-radius:12px;margin-bottom:20px}
@@ -61,9 +66,10 @@
   <button data-tab="gd" aria-selected="true">1 · Gradient descent</button>
   <button data-tab="thr" aria-selected="false">2 · Threshold &amp; costs</button>
   <button data-tab="over" aria-selected="false">3 · Overfitting</button>
+  <button data-tab="code" aria-selected="false">4 · Write code</button>
 </nav>
 <main>
-  <div class="start"><b>New here? Start at tab 1.</b> Do the tabs in order 1 → 2 → 3. On each tab: read the Mission box, move one slider, press one button, then say out loud what changed. You need no maths to start. Each tab teaches one idea.</div>
+  <div class="start"><b>New here? Start at tab 1.</b> Do the tabs in order 1 → 2 → 3 → 4. Tabs 1–3: read the Mission box, move one slider, say what changed. Tab 4 is different: you type real Python code yourself. You need no maths to start.</div>
 
 <!-- ============ 1 GRADIENT DESCENT ============ -->
 <section id="tab-gd">
@@ -168,6 +174,30 @@
     </div>
   </div>
 </section>
+
+<!-- ============ 4 WRITE CODE ============ -->
+<section id="tab-code" hidden>
+  <h2>Write code yourself: type Python, run it, get checked</h2>
+  <p class="simple"><b>Simple words:</b> <i>print(...)</i> shows text or a number on screen. <i>variable</i> = a name holding a value, like <code>age = 21</code>. Typing the code yourself is the exercise — reading is not.</p>
+  <p>Change only the marked <code>TODO</code> lines. Press <b>Run</b>. Output must match exactly, then Next unlocks. Stuck? Press Hint, try again, only then look at the notebook version.</p>
+  <div class="panel">
+    <div class="exhead"><h3 id="exTitle" style="margin:0">Exercise</h3><span class="n" id="exCount"></span></div>
+    <p id="exGoal" style="margin:8px 0"></p>
+    <label for="codeBox">Your code — type here, do not paste a solution</label>
+    <textarea class="code" id="codeBox" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="act" id="runBtn">Run</button>
+      <button class="act light" id="hintBtn">Hint</button>
+      <button class="act light" id="nextBtn" disabled>Next exercise</button>
+      <button class="act light" id="prevBtn">Previous</button>
+    </div>
+    <p id="exHint" hidden style="background:var(--soft);border-radius:8px;padding:10px 14px"></p>
+    <pre class="out" id="codeOut">Press Run — output appears here.</pre>
+    <div id="codeStatus" role="status"></div>
+    <div class="say"><b>Say aloud</b><br id="exSay">Explain each line you typed, in your own words.</div>
+  </div>
+  <p style="font-family:ui-monospace,monospace;font-size:13px">Note: this tab runs a beginner subset of Python (print, variables, lists, if, for over a list). Notebook 00 runs real Python with arrays and tables.</p>
+</section>
 </main>
 <footer>Next after this lab: notebook 01, section 2 — your models need the same honesty: report test AUC, FN and FP, not train scores. · <code>uv run jupyter lab</code></footer>
 
@@ -182,7 +212,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected","false"));
   b.setAttribute("aria-selected","true");
-  ["gd","thr","over"].forEach(t=>$("tab-"+t).hidden = t!==b.dataset.tab);
+  ["gd","thr","over","code"].forEach(t=>$("tab-"+t).hidden = t!==b.dataset.tab);
 }));
 
 /* ---------- 1 gradient descent ---------- */
@@ -324,6 +354,73 @@ $("deg").addEventListener("input",ovFit);
 $("ovNoise").addEventListener("input",e=>{$("ovNoiseOut").textContent=(+e.target.value).toFixed(2); ov.seed+=3; ovNewData();});
 $("ovNew").addEventListener("click",()=>{ov.seed+=11; ovNewData();});
 ovNewData();
+/* ---------- 4 write code (beginner Python subset) ---------- */
+function pyToJs(src){
+  const out=[], stack=[];
+  for(const raw of src.split("\n")){
+    const stripped = raw.trim();
+    if(stripped==="" || stripped.startsWith("#")){ continue; }
+    const indent = raw.match(/^\s*/)[0].length;
+    while(stack.length && indent <= stack[stack.length-1]){ out.push("}"); stack.pop(); }
+    let line = stripped.replace(/\s+#.*$/,"")
+      .replace(/\bTrue\b/g,"true").replace(/\bFalse\b/g,"false").replace(/\bNone\b/g,"null")
+      .replace(/\bprint\(/g,"__print__(");
+    let m;
+    if((m = line.match(/^for\s+(\w+)\s+in\s+(.+):$/))){ out.push(`for(const ${m[1]} of ${m[2]}){`); stack.push(indent); continue; }
+    if((m = line.match(/^if\s+(.+):$/))){ out.push(`if(${m[1]}){`); stack.push(indent); continue; }
+    out.push(line);
+  }
+  while(stack.length){ out.push("}"); stack.pop(); }
+  return out.join("\n");
+}
+const EXERCISES=[
+ {t:"Print words", goal:'Make the program print exactly: Hello, ML!', hint:'print("Hello, ML!") — capital H, comma, space, capitals ML, exclamation mark, double quotes.', say:'Say: print shows text in quotes on the screen.', start:'# TODO: replace TODO with Hello, ML!\nprint("TODO")\n', expect:["Hello, ML!"]},
+ {t:"Variables hold values", goal:'Change age from 0 to 21. Output must be Sam then 21, on two lines.', hint:'A variable line looks like: age = 21. Replace the 0.', say:'Say: name and age remember values; print shows them.', start:'name = "Sam"\nage = 0  # TODO change 0 to 21\nprint(name)\nprint(age)\n', expect:["Sam","21"]},
+ {t:"Your city, your number", goal:'Set city to Leuven and mystery to 7.', hint:'city = "Leuven" (word in quotes) and mystery = 7 (number, no quotes).', say:'Say: quote means text, no quote means number.', start:'city = ""  # TODO\nmystery = 0  # TODO\nprint(city)\nprint(mystery)\n', expect:["Leuven","7"]},
+ {t:"Lists and sum", goal:'The list must add up to 70. sum(nums) adds a whole list in one go.', hint:'Change the last number 0 to 40, so 10 + 20 + 40 = 70.', say:'Say: a list holds many numbers; sum adds them all.', start:'nums = [10, 20, 0]  # TODO change the 0\nprint(sum(nums))\n', expect:["70"]},
+ {t:"Average", goal:'Change b to 100. The program prints the average of a and b: 90.', hint:'b = 100, then (80 + 100) / 2 = 90.', say:'Say: average = total divided by how many numbers.', start:'a = 80\nb = 0  # TODO change to 100\nprint((a + b) / 2)\n', expect:["90"]},
+ {t:"If: choose", goal:'score is 82, above 80, so the program must print: pass', hint:'Replace TODO inside the if-block with the word pass in quotes: print("pass") — keep the 4 spaces in front.', say:'Say: if the condition is true, the indented line runs.', start:'score = 82\nif score > 80:\n    print("TODO")\n', expect:["pass"]},
+ {t:"Loop: add them one by one", goal:'Add every number in scores into total, one by one. Output: 60.', hint:'The body must grow total: total = total + s', say:'Say: the loop visits each item once; total grows each round.', start:'scores = [10, 20, 30]\ntotal = 0\nfor s in scores:\n    total = total  # TODO add s\nprint(total)\n', expect:["60"]},
+];
+let exIdx=0;
+try{ exIdx = Math.min(JSON.parse(localStorage.getItem("mlCodeDone")||"[]").length, EXERCISES.length-1); }catch(e){ exIdx=0; }
+function exShow(){
+  const ex=EXERCISES[exIdx];
+  $("exTitle").textContent = ex.t;
+  $("exCount").textContent = "Exercise " + (exIdx+1) + " of " + EXERCISES.length;
+  $("exGoal").textContent = ex.goal;
+  $("codeBox").value = ex.start;
+  $("exHint").hidden = true; $("exHint").textContent = "Hint: " + ex.hint;
+  $("codeOut").textContent = "Press Run — output appears here.";
+  $("codeStatus").textContent = exIdx>0 ? "Tip: retype this starter from scratch first, then fix the TODO." : "";
+  $("nextBtn").disabled = true;
+  $("exSay").textContent = ex.say;
+}
+function runCode(){
+  const ex=EXERCISES[exIdx], out=[];
+  const pr=(...a)=>out.push(a.map(String).join(" "));
+  const sum=arr=>arr.reduce((s,v)=>s+v,0), len=x=>x.length;
+  try{ new Function("__print__","sum","len", pyToJs($("codeBox").value))(pr,sum,len); }
+  catch(e){ out.push("Error: " + e.message); }
+  $("codeOut").textContent = out.length ? out.join("\n") : "(no output)";
+  const ok = out.map(x=>x.trim()).join("\n") === ex.expect.join("\n");
+  if(ok){
+    $("codeStatus").textContent = "Correct. " + (exIdx<EXERCISES.length-1 ? "Press Next exercise." : "All exercises done — notebook 00 is next.");
+    $("nextBtn").disabled = exIdx>=EXERCISES.length-1;
+    try{
+      const done=new Set(JSON.parse(localStorage.getItem("mlCodeDone")||"[]")); done.add(exIdx);
+      localStorage.setItem("mlCodeDone", JSON.stringify([...done].sort((a,b)=>a-b)));
+    }catch(e){}
+  } else {
+    $("codeStatus").textContent = "Not yet. Compare output with the goal, fix one line, run again.";
+  }
+}
+$("runBtn").addEventListener("click",runCode);
+$("hintBtn").addEventListener("click",()=>{ $("exHint").hidden = !$("exHint").hidden; });
+$("nextBtn").addEventListener("click",()=>{ if(exIdx<EXERCISES.length-1){ exIdx++; exShow(); }});
+$("prevBtn").addEventListener("click",()=>{ if(exIdx>0){ exIdx--; exShow(); }});
+exShow();
+
 </script>
 </body>
 </html>
