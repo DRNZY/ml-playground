@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>ML Playground — Interactive Lab</title>
 <style>
-  :root{--ink:#111;--paper:#f4f4f4;--accent:#111;--good:#111;--bad:#111;--line:#111;--mid:#8a8a8a;--soft:#e2e2e2;}
+  :root{color-scheme:light;--ink:#111;--paper:#f4f4f4;--accent:#111;--good:#111;--bad:#111;--line:#111;--mid:#8a8a8a;--soft:#e2e2e2;}
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.5}
   header{border-bottom:2px solid var(--ink);padding:20px 24px 16px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
@@ -51,6 +52,9 @@
   #codeStatus{font-weight:600;min-height:24px;margin-top:10px}
   .exhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
   .exhead .n{font-family:ui-monospace,monospace;font-size:13px}
+  @media (forced-colors: active){
+    canvas, textarea.code, pre.out, #grid100 div, button.act, input[type=range]{forced-color-adjust:none}
+  }
   footer{border-top:3px solid var(--ink);padding:12px 24px;font-family:ui-monospace,monospace;font-size:12px}
   code{font-family:ui-monospace,monospace;background:#e2e2e2;padding:0 4px}
   .start{border:2px dashed #111;background:#fff;padding:12px 16px;border-radius:12px;margin-bottom:20px}
@@ -245,7 +249,7 @@ function gdStop(){ if(gd.timer){clearInterval(gd.timer); gd.timer=null; $("gdPla
 function drawGD(){
   const c=$("gdCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
   const X=v=>pad+v/10.5*(W-2*pad), Y=v=>H-pad-clamp(v,-4,32)/36*(H-2*pad);
-  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
   g.strokeStyle="#d4d4d4"; g.lineWidth=1;
   for(let y=0;y<=30;y+=10){g.beginPath();g.moveTo(pad,Y(y));g.lineTo(W-pad,Y(y));g.stroke();}
   g.strokeStyle="#111"; g.lineWidth=3; g.beginPath();
@@ -337,7 +341,7 @@ function ovFit(){
 function drawOv(){
   const c=$("ovCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
   const X=v=>pad+(v+1)/2*(W-2*pad), Y=v=>H/2-clamp(v,-3,3)/6*(H-2*pad);
-  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
   g.strokeStyle="#d4d4d4"; g.lineWidth=1; g.beginPath(); g.moveTo(pad,Y(0)); g.lineTo(W-pad,Y(0)); g.stroke();
   g.strokeStyle="#111"; g.lineWidth=3; g.beginPath();
   for(let i=0;i<=100;i++){
