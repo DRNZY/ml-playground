@@ -3,62 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
 <title>ML Playground — Interactive Lab</title>
 <style>
-  :root{color-scheme:light;--ink:#111;--paper:#f4f4f4;--accent:#111;--good:#111;--bad:#111;--line:#111;--mid:#8a8a8a;--soft:#e2e2e2;}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.5}
-  header{border-bottom:2px solid var(--ink);padding:20px 24px 16px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  :root{--ink:#111;--paper:#f7f4ee;--accent:#d9481c;--good:#177245;--bad:#b3261e;--line:#111;}
+  *{box-sizing:border-box;border-radius:0}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+  header{border-bottom:3px solid var(--ink);padding:20px 24px 14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
   h1{font-size:34px;margin:0;letter-spacing:-.5px}
   .sub{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
-  nav{display:flex;border-bottom:2px solid var(--ink)}
-  nav button{flex:1;background:var(--paper);border:0;border-right:1px solid var(--ink);padding:12px 8px;font:600 15px ui-monospace,monospace;cursor:pointer}
+  nav{display:flex;border-bottom:3px solid var(--ink)}
+  nav button{flex:1;background:var(--paper);border:0;border-right:1px solid var(--ink);padding:12px 6px;font:700 15px ui-monospace,monospace;cursor:pointer;text-transform:uppercase}
   nav button:last-child{border-right:0}
   nav button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
   main{max-width:1080px;margin:0 auto;padding:20px 24px 48px}
   section[hidden]{display:none}
   h2{font-size:26px;margin:4px 0 6px}
-  .mission{border:2px solid var(--ink);background:#fff;padding:12px 16px;margin:14px 0;font-size:17px;border-radius:12px}
-  .mission b{background:#111;color:#fff;padding:2px 8px;font-family:ui-monospace,monospace;font-size:12px;font-weight:600;border-radius:8px}
+  .mission{border:2px solid var(--ink);background:#fff;padding:12px 16px;margin:14px 0;font-size:16px}
+  .mission b{background:var(--accent);color:#fff;padding:1px 7px;font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase}
   .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
   @media(max-width:760px){.grid{grid-template-columns:1fr}}
-  canvas{background:#fff;border:2px solid var(--ink);width:100%;height:auto;display:block;border-radius:12px}
-  .panel{background:#fff;border:2px solid var(--ink);padding:16px;border-radius:12px}
+  canvas{background:#fff;border:2px solid var(--ink);width:100%;height:auto;display:block}
+  .panel{background:#fff;border:2px solid var(--ink);padding:14px 16px}
   .panel h3{margin:0 0 10px;font-size:17px}
-  label{display:block;font-family:ui-monospace,monospace;font-size:15px;margin:12px 0 2px}
-  label output{float:right;font-weight:600}
-  input[type=range]{width:100%;accent-color:#111;height:32px}
+  label{display:block;font-family:ui-monospace,monospace;font-size:13px;margin:12px 0 2px}
+  label output{float:right;font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent)}
   .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  button.act{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:12px 18px;min-height:44px;font:600 14px ui-monospace,monospace;cursor:pointer;border-radius:8px}
+  button.act{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:9px 14px;font:700 13px ui-monospace,monospace;cursor:pointer;text-transform:uppercase}
   button.act:hover{background:var(--paper);color:var(--ink)}
   button.act.light{background:#fff;color:var(--ink)}
   button.act.light:hover{background:var(--ink);color:#fff}
   button.act:disabled{opacity:.4;cursor:default}
-  .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
-  :focus-visible{outline:2px solid #111;outline-offset:2px}
-  .num{border:1px solid var(--ink);padding:8px 10px;background:var(--paper);border-radius:8px}
-  .num small{display:block;font-size:12px;color:#555}
-  .num strong{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-  .say{margin-top:16px;border-left:6px solid #111;background:#fff;padding:10px 14px;border-radius:8px}
-  .say b{font-family:ui-monospace,monospace;font-size:12px;font-weight:600;color:#111}
-  #gdWarn{color:var(--bad);font-weight:600;font-family:ui-monospace,monospace;min-height:20px}
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-family:ui-monospace,monospace}
+  .num{border:1px solid var(--ink);padding:8px 10px;background:var(--paper)}
+  .num small{display:block;font-size:11px;text-transform:uppercase}
+  .num strong{font-size:20px}
+  .say{margin-top:16px;border-left:6px solid var(--accent);background:#fff;padding:10px 14px}
+  .say b{font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase;color:var(--accent)}
+  #gdWarn{color:var(--bad);font-weight:700;font-family:ui-monospace,monospace;min-height:20px}
   #grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-  #grid100 div{aspect-ratio:1;border:1px solid #999;border-radius:4px;display:flex;align-items:center;justify-content:center;font:600 11px ui-monospace,monospace}
+  #grid100 div{aspect-ratio:1;border:1px solid #999}
   .legend{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px;line-height:1.7}
   .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px}
-  textarea.code{width:100%;min-height:170px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#111;resize:vertical}
-  pre.out{background:#111;color:#f4f4f4;border-radius:12px;padding:14px 16px;min-height:64px;font:15px/1.5 ui-monospace,monospace;white-space:pre-wrap;margin:12px 0 0}
-  #codeStatus{font-weight:600;min-height:24px;margin-top:10px}
-  .exhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
-  .exhead .n{font-family:ui-monospace,monospace;font-size:13px}
-  @media (forced-colors: active){
-    canvas, textarea.code, pre.out, #grid100 div, button.act, input[type=range]{forced-color-adjust:none}
-  }
   footer{border-top:3px solid var(--ink);padding:12px 24px;font-family:ui-monospace,monospace;font-size:12px}
-  code{font-family:ui-monospace,monospace;background:#e2e2e2;padding:0 4px}
-  .start{border:2px dashed #111;background:#fff;padding:12px 16px;border-radius:12px;margin-bottom:20px}
-  .simple{background:var(--soft);border-radius:8px;padding:10px 14px;font-size:16px}
+  code{font-family:ui-monospace,monospace;background:#e9e2d4;padding:0 4px}
 </style>
 </head>
 <body>
@@ -70,15 +58,12 @@
   <button data-tab="gd" aria-selected="true">1 · Gradient descent</button>
   <button data-tab="thr" aria-selected="false">2 · Threshold &amp; costs</button>
   <button data-tab="over" aria-selected="false">3 · Overfitting</button>
-  <button data-tab="code" aria-selected="false">4 · Write code</button>
 </nav>
 <main>
-  <div class="start"><b>New here? Start at tab 1.</b> Do the tabs in order 1 → 2 → 3 → 4. Tabs 1–3: read the Mission box, move one slider, say what changed. Tab 4 is different: you type real Python code yourself. You need no maths to start.</div>
 
 <!-- ============ 1 GRADIENT DESCENT ============ -->
 <section id="tab-gd">
   <h2>Gradient descent: fitting a line by walking downhill</h2>
-  <p class="simple"><b>Simple words:</b> <i>epoch</i> = one full round of learning. <i>loss</i> = how wrong the line is — smaller is better. <i>slope</i> = steepness. <i>intercept</i> = where the line starts when x = 0.</p>
   <p>A model starts stupid: line <code>y = 0x + 0</code>. Each step nudges slope <code>m</code> and intercept <code>b</code> downhill on the loss (MSE). Learning rate controls step size. Too small: forever. Too big: explosion.</p>
   <div class="mission"><b>Mission</b> Press <b>Play</b>. Then raise the learning rate until the loss explodes. Lower it back. Find the fastest rate that still converges. <span style="font-family:ui-monospace,monospace;font-size:13px">Dutch: leersnelheid bepaalt stapgrootte.</span></div>
   <div class="grid">
@@ -112,17 +97,16 @@
 <!-- ============ 2 THRESHOLD ============ -->
 <section id="tab-thr" hidden>
   <h2>Threshold &amp; costs: a model ranks, you decide</h2>
-  <p class="simple"><b>Simple words:</b> <i>score</i> = how risky the computer thinks this patient is (0 to 1). <i>threshold</i> = cut-off line: score above it = alarm. <i>missed (FN)</i> = sick person, no alarm. <i>false alarm (FP)</i> = healthy person, alarm anyway.</p>
   <p>Each patient gets a risk score 0–1 from a model. You pick the cut-off: score ≥ threshold → alarm. Moving it trades <b>missed cases</b> (FN, dangerous) against <b>false alarms</b> (FP, costly). Accuracy hides this trade. Costs expose it.</p>
   <div class="mission"><b>Mission</b> Set “missed disease cost” to 20. Slide the threshold until total cost stops dropping. Then set cost to 1 and slide again. Notice the best threshold moves. Dutch: <span style="font-family:ui-monospace,monospace;font-size:13px">vals alarm vs gemiste ziekte.</span></div>
   <div class="grid">
     <div>
       <div id="grid100" aria-label="100 patients coloured by outcome"></div>
       <div class="legend">
-        <span class="sw" style="background:#111"></span>C — caught (TP) &nbsp;
-        <span class="sw" style="background:#e5e5e5"></span>. — cleared (TN) &nbsp;
-        <span class="sw" style="background:#9a9a9a"></span>F — false alarm (FP) &nbsp;
-        <span class="sw" style="background:#fff"></span>M — missed (FN)
+        <span class="sw" style="background:var(--good)"></span>TP caught &nbsp;
+        <span class="sw" style="background:#ddd"></span>TN cleared &nbsp;
+        <span class="sw" style="background:var(--accent)"></span>FP false alarm &nbsp;
+        <span class="sw" style="background:var(--ink)"></span>FN missed
       </div>
     </div>
     <div class="panel">
@@ -144,7 +128,7 @@
         <div class="num"><small>FP alarms</small><strong id="fp">–</strong></div>
         <div class="num"><small>TN cleared</small><strong id="tn">–</strong></div>
         <div class="num"><small>Total cost</small><strong id="cost">–</strong></div>
-        <div class="num"><small>Accuracy</small><strong id="acc">–</strong></div>
+        <div class="num"><small>Accuracy (watch it lie)</small><strong id="acc">–</strong></div>
       </div>
       <div class="say"><b>Say aloud</b><br>“Lowering the threshold catches more disease but buys false alarms. With miss-cost 20 the cheap threshold sits low; with cost 1 it sits higher. The metric choice is a value choice, not math.”</div>
     </div>
@@ -154,13 +138,12 @@
 <!-- ============ 3 OVERFITTING ============ -->
 <section id="tab-over" hidden>
   <h2>Overfitting: memorising noise vs learning the shape</h2>
-  <p class="simple"><b>Simple words:</b> <i>degree</i> = how many bends the curve may make. <i>train</i> = data used for learning. <i>test</i> = exam data the curve never practised on.</p>
   <p>A polynomial of degree <code>d</code> bends <code>d</code> times. Low degree: too stiff, misses the shape (underfit). High degree on few noisy points: perfect on train, garbage on test (overfit). Test error is the judge that never saw the training data.</p>
   <div class="mission"><b>Mission</b> Raise degree to 9. Watch the curve snake through blue train points and miss orange test points. Lower degree until test error bottoms out. That degree is the honest one. Dutch: <span style="font-family:ui-monospace,monospace;font-size:13px">te veel aanpassen op ruis = overfitting.</span></div>
   <div class="grid">
     <div>
       <canvas id="ovCanvas" width="640" height="420"></canvas>
-      <div class="legend"><span class="sw" style="background:#111"></span>train (18 pts, fitted) &nbsp; <span class="sw" style="background:#fff"></span>test (40 pts, never fitted) &nbsp; <span class="sw" style="background:#fff"></span>curve</div>
+      <div class="legend"><span class="sw" style="background:#1d4ed8"></span>train (18 pts, fitted) &nbsp; <span class="sw" style="background:var(--accent)"></span>test (40 pts, never fitted) &nbsp; <span class="sw" style="background:#fff"></span>curve</div>
     </div>
     <div class="panel">
       <h3>Controls</h3>
@@ -178,30 +161,6 @@
     </div>
   </div>
 </section>
-
-<!-- ============ 4 WRITE CODE ============ -->
-<section id="tab-code" hidden>
-  <h2>Write code yourself: type Python, run it, get checked</h2>
-  <p class="simple"><b>Simple words:</b> <i>print(...)</i> shows text or a number on screen. <i>variable</i> = a name holding a value, like <code>age = 21</code>. Typing the code yourself is the exercise — reading is not.</p>
-  <p>Change only the marked <code>TODO</code> lines. Press <b>Run</b>. Output must match exactly, then Next unlocks. Stuck? Press Hint, try again, only then look at the notebook version.</p>
-  <div class="panel">
-    <div class="exhead"><h3 id="exTitle" style="margin:0">Exercise</h3><span class="n" id="exCount"></span></div>
-    <p id="exGoal" style="margin:8px 0"></p>
-    <label for="codeBox">Your code — type here, do not paste a solution</label>
-    <textarea class="code" id="codeBox" spellcheck="false"></textarea>
-    <div class="row">
-      <button class="act" id="runBtn">Run</button>
-      <button class="act light" id="hintBtn">Hint</button>
-      <button class="act light" id="nextBtn" disabled>Next exercise</button>
-      <button class="act light" id="prevBtn">Previous</button>
-    </div>
-    <p id="exHint" hidden style="background:var(--soft);border-radius:8px;padding:10px 14px"></p>
-    <pre class="out" id="codeOut">Press Run — output appears here.</pre>
-    <div id="codeStatus" role="status"></div>
-    <div class="say"><b>Say aloud</b><br id="exSay">Explain each line you typed, in your own words.</div>
-  </div>
-  <p style="font-family:ui-monospace,monospace;font-size:13px">Note: this tab runs a beginner subset of Python (print, variables, lists, if, for over a list). Notebook 00 runs real Python with arrays and tables.</p>
-</section>
 </main>
 <footer>Next after this lab: notebook 01, section 2 — your models need the same honesty: report test AUC, FN and FP, not train scores. · <code>uv run jupyter lab</code></footer>
 
@@ -216,7 +175,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected","false"));
   b.setAttribute("aria-selected","true");
-  ["gd","thr","over","code"].forEach(t=>$("tab-"+t).hidden = t!==b.dataset.tab);
+  ["gd","thr","over"].forEach(t=>$("tab-"+t).hidden = t!==b.dataset.tab);
 }));
 
 /* ---------- 1 gradient descent ---------- */
@@ -236,7 +195,7 @@ function gdStep(){
   if(gd.loss0===null) gd.loss0 = gdLoss(gd.m,gd.b);
   const L = gdLoss(gd.m,gd.b);
   drawGD();
-  if(!isFinite(L) || L > (gd.loss0||1)*20 + 100){ gdStop(); gdWarn("Warning: loss exploded — learning rate too high. Lower it and press Reset line."); }
+  if(!isFinite(L) || L > (gd.loss0||1)*20 + 100){ gdStop(); gdWarn("DIVERGED. Loss exploded — learning rate too high. Lower it and press Reset line."); }
 }
 function gdUpdate(){
   $("gdEpoch").textContent = gd.epoch;
@@ -249,12 +208,12 @@ function gdStop(){ if(gd.timer){clearInterval(gd.timer); gd.timer=null; $("gdPla
 function drawGD(){
   const c=$("gdCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
   const X=v=>pad+v/10.5*(W-2*pad), Y=v=>H-pad-clamp(v,-4,32)/36*(H-2*pad);
-  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
-  g.strokeStyle="#d4d4d4"; g.lineWidth=1;
+  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.strokeStyle="#bbb"; g.lineWidth=1;
   for(let y=0;y<=30;y+=10){g.beginPath();g.moveTo(pad,Y(y));g.lineTo(W-pad,Y(y));g.stroke();}
-  g.strokeStyle="#111"; g.lineWidth=3; g.beginPath();
+  g.strokeStyle="#d9481c"; g.lineWidth=3; g.beginPath();
   g.moveTo(X(0),Y(gd.b)); g.lineTo(X(10),Y(gd.m*10+gd.b)); g.stroke();
-  g.fillStyle="#111";
+  g.fillStyle="#1d4ed8";
   for(const [x,y] of gd.pts){ g.beginPath(); g.arc(X(x),Y(y),4,0,7); g.fill(); }
   g.fillStyle="#111"; g.font="12px monospace";
   g.fillText("x (0-10)", W-pad-60, H-10); g.fillText("y", 8, pad+4);
@@ -288,11 +247,11 @@ function thrUpdate(){
   for(const pt of thrS.patients){
     const alarm = pt.p >= t;
     let kind;
-    if(pt.sick&&alarm){tp++;kind=["#111","#fff","C"]} else if(pt.sick){fn++;kind=["#fff","#111","M"]}
-    else if(alarm){fp++;kind=["#9a9a9a","#111","F"]} else {tn++;kind=["#e5e5e5","#777","."]}
+    if(pt.sick&&alarm){tp++;kind="var(--good)"} else if(pt.sick){fn++;kind="var(--ink)"}
+    else if(alarm){fp++;kind="var(--accent)"} else {tn++;kind="#ddd"}
     cells.push(kind);
   }
-  $("grid100").innerHTML = cells.map(k=>`<div style="background:${k[0]};color:${k[1]}">${k[2]}</div>`).join("");
+  $("grid100").innerHTML = cells.map(k=>`<div style="background:${k}"></div>`).join("");
   $("tp").textContent=tp; $("fn").textContent=fn; $("fp").textContent=fp; $("tn").textContent=tn;
   $("cost").textContent = fn*fnC + fp*fpC;
   $("acc").textContent = ((tp+tn)) + "%";
@@ -341,16 +300,17 @@ function ovFit(){
 function drawOv(){
   const c=$("ovCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
   const X=v=>pad+(v+1)/2*(W-2*pad), Y=v=>H/2-clamp(v,-3,3)/6*(H-2*pad);
-  g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
-  g.strokeStyle="#d4d4d4"; g.lineWidth=1; g.beginPath(); g.moveTo(pad,Y(0)); g.lineTo(W-pad,Y(0)); g.stroke();
+  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.strokeStyle="#bbb"; g.lineWidth=1; g.beginPath(); g.moveTo(pad,Y(0)); g.lineTo(W-pad,Y(0)); g.stroke();
   g.strokeStyle="#111"; g.lineWidth=3; g.beginPath();
   for(let i=0;i<=100;i++){
     const x=-1+2*i/100; let p=0,pw=1; for(const w of ov.w){p+=w*pw;pw*=x}
     const px=X(x), py=Y(p); i?g.lineTo(px,py):g.moveTo(px,py);
   }
   g.stroke();
-  for(const [x,y] of ov.test){ g.beginPath(); g.arc(X(x),Y(y),4.5,0,7); g.fillStyle="#fff"; g.fill(); g.strokeStyle="#111"; g.lineWidth=2; g.stroke(); }
-  g.fillStyle="#111";
+  g.fillStyle="#d9481c";
+  for(const [x,y] of ov.test){ g.beginPath(); g.arc(X(x),Y(y),3.5,0,7); g.fill(); }
+  g.fillStyle="#1d4ed8";
   for(const [x,y] of ov.train){ g.beginPath(); g.arc(X(x),Y(y),5,0,7); g.fill(); }
   g.fillStyle="#111"; g.font="12px monospace"; g.fillText("x (-1 to 1)", W-pad-80, H-10);
 }
@@ -358,73 +318,6 @@ $("deg").addEventListener("input",ovFit);
 $("ovNoise").addEventListener("input",e=>{$("ovNoiseOut").textContent=(+e.target.value).toFixed(2); ov.seed+=3; ovNewData();});
 $("ovNew").addEventListener("click",()=>{ov.seed+=11; ovNewData();});
 ovNewData();
-/* ---------- 4 write code (beginner Python subset) ---------- */
-function pyToJs(src){
-  const out=[], stack=[];
-  for(const raw of src.split("\n")){
-    const stripped = raw.trim();
-    if(stripped==="" || stripped.startsWith("#")){ continue; }
-    const indent = raw.match(/^\s*/)[0].length;
-    while(stack.length && indent <= stack[stack.length-1]){ out.push("}"); stack.pop(); }
-    let line = stripped.replace(/\s+#.*$/,"")
-      .replace(/\bTrue\b/g,"true").replace(/\bFalse\b/g,"false").replace(/\bNone\b/g,"null")
-      .replace(/\bprint\(/g,"__print__(");
-    let m;
-    if((m = line.match(/^for\s+(\w+)\s+in\s+(.+):$/))){ out.push(`for(const ${m[1]} of ${m[2]}){`); stack.push(indent); continue; }
-    if((m = line.match(/^if\s+(.+):$/))){ out.push(`if(${m[1]}){`); stack.push(indent); continue; }
-    out.push(line);
-  }
-  while(stack.length){ out.push("}"); stack.pop(); }
-  return out.join("\n");
-}
-const EXERCISES=[
- {t:"Print words", goal:'Make the program print exactly: Hello, ML!', hint:'print("Hello, ML!") — capital H, comma, space, capitals ML, exclamation mark, double quotes.', say:'Say: print shows text in quotes on the screen.', start:'# TODO: replace TODO with Hello, ML!\nprint("TODO")\n', expect:["Hello, ML!"]},
- {t:"Variables hold values", goal:'Change age from 0 to 21. Output must be Sam then 21, on two lines.', hint:'A variable line looks like: age = 21. Replace the 0.', say:'Say: name and age remember values; print shows them.', start:'name = "Sam"\nage = 0  # TODO change 0 to 21\nprint(name)\nprint(age)\n', expect:["Sam","21"]},
- {t:"Your city, your number", goal:'Set city to Leuven and mystery to 7.', hint:'city = "Leuven" (word in quotes) and mystery = 7 (number, no quotes).', say:'Say: quote means text, no quote means number.', start:'city = ""  # TODO\nmystery = 0  # TODO\nprint(city)\nprint(mystery)\n', expect:["Leuven","7"]},
- {t:"Lists and sum", goal:'The list must add up to 70. sum(nums) adds a whole list in one go.', hint:'Change the last number 0 to 40, so 10 + 20 + 40 = 70.', say:'Say: a list holds many numbers; sum adds them all.', start:'nums = [10, 20, 0]  # TODO change the 0\nprint(sum(nums))\n', expect:["70"]},
- {t:"Average", goal:'Change b to 100. The program prints the average of a and b: 90.', hint:'b = 100, then (80 + 100) / 2 = 90.', say:'Say: average = total divided by how many numbers.', start:'a = 80\nb = 0  # TODO change to 100\nprint((a + b) / 2)\n', expect:["90"]},
- {t:"If: choose", goal:'score is 82, above 80, so the program must print: pass', hint:'Replace TODO inside the if-block with the word pass in quotes: print("pass") — keep the 4 spaces in front.', say:'Say: if the condition is true, the indented line runs.', start:'score = 82\nif score > 80:\n    print("TODO")\n', expect:["pass"]},
- {t:"Loop: add them one by one", goal:'Add every number in scores into total, one by one. Output: 60.', hint:'The body must grow total: total = total + s', say:'Say: the loop visits each item once; total grows each round.', start:'scores = [10, 20, 30]\ntotal = 0\nfor s in scores:\n    total = total  # TODO add s\nprint(total)\n', expect:["60"]},
-];
-let exIdx=0;
-try{ exIdx = Math.min(JSON.parse(localStorage.getItem("mlCodeDone")||"[]").length, EXERCISES.length-1); }catch(e){ exIdx=0; }
-function exShow(){
-  const ex=EXERCISES[exIdx];
-  $("exTitle").textContent = ex.t;
-  $("exCount").textContent = "Exercise " + (exIdx+1) + " of " + EXERCISES.length;
-  $("exGoal").textContent = ex.goal;
-  $("codeBox").value = ex.start;
-  $("exHint").hidden = true; $("exHint").textContent = "Hint: " + ex.hint;
-  $("codeOut").textContent = "Press Run — output appears here.";
-  $("codeStatus").textContent = exIdx>0 ? "Tip: retype this starter from scratch first, then fix the TODO." : "";
-  $("nextBtn").disabled = true;
-  $("exSay").textContent = ex.say;
-}
-function runCode(){
-  const ex=EXERCISES[exIdx], out=[];
-  const pr=(...a)=>out.push(a.map(String).join(" "));
-  const sum=arr=>arr.reduce((s,v)=>s+v,0), len=x=>x.length;
-  try{ new Function("__print__","sum","len", pyToJs($("codeBox").value))(pr,sum,len); }
-  catch(e){ out.push("Error: " + e.message); }
-  $("codeOut").textContent = out.length ? out.join("\n") : "(no output)";
-  const ok = out.map(x=>x.trim()).join("\n") === ex.expect.join("\n");
-  if(ok){
-    $("codeStatus").textContent = "Correct. " + (exIdx<EXERCISES.length-1 ? "Press Next exercise." : "All exercises done — notebook 00 is next.");
-    $("nextBtn").disabled = exIdx>=EXERCISES.length-1;
-    try{
-      const done=new Set(JSON.parse(localStorage.getItem("mlCodeDone")||"[]")); done.add(exIdx);
-      localStorage.setItem("mlCodeDone", JSON.stringify([...done].sort((a,b)=>a-b)));
-    }catch(e){}
-  } else {
-    $("codeStatus").textContent = "Not yet. Compare output with the goal, fix one line, run again.";
-  }
-}
-$("runBtn").addEventListener("click",runCode);
-$("hintBtn").addEventListener("click",()=>{ $("exHint").hidden = !$("exHint").hidden; });
-$("nextBtn").addEventListener("click",()=>{ if(exIdx<EXERCISES.length-1){ exIdx++; exShow(); }});
-$("prevBtn").addEventListener("click",()=>{ if(exIdx>0){ exIdx--; exShow(); }});
-exShow();
-
 </script>
 </body>
 </html>
