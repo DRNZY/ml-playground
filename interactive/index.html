@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Playground — Interactive Lab</title>
+<style>
+  :root{--ink:#111;--paper:#f7f4ee;--accent:#d9481c;--good:#177245;--bad:#b3261e;--line:#111;}
+  *{box-sizing:border-box;border-radius:0}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+  header{border-bottom:3px solid var(--ink);padding:20px 24px 14px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+  h1{font-size:34px;margin:0;letter-spacing:-.5px}
+  .sub{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  nav{display:flex;border-bottom:3px solid var(--ink)}
+  nav button{flex:1;background:var(--paper);border:0;border-right:1px solid var(--ink);padding:12px 6px;font:700 15px ui-monospace,monospace;cursor:pointer;text-transform:uppercase}
+  nav button:last-child{border-right:0}
+  nav button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+  main{max-width:1080px;margin:0 auto;padding:20px 24px 48px}
+  section[hidden]{display:none}
+  h2{font-size:26px;margin:4px 0 6px}
+  .mission{border:2px solid var(--ink);background:#fff;padding:12px 16px;margin:14px 0;font-size:16px}
+  .mission b{background:var(--accent);color:#fff;padding:1px 7px;font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase}
+  .grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  canvas{background:#fff;border:2px solid var(--ink);width:100%;height:auto;display:block}
+  .panel{background:#fff;border:2px solid var(--ink);padding:14px 16px}
+  .panel h3{margin:0 0 10px;font-size:17px}
+  label{display:block;font-family:ui-monospace,monospace;font-size:13px;margin:12px 0 2px}
+  label output{float:right;font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  button.act{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:9px 14px;font:700 13px ui-monospace,monospace;cursor:pointer;text-transform:uppercase}
+  button.act:hover{background:var(--paper);color:var(--ink)}
+  button.act.light{background:#fff;color:var(--ink)}
+  button.act.light:hover{background:var(--ink);color:#fff}
+  button.act:disabled{opacity:.4;cursor:default}
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-family:ui-monospace,monospace}
+  .num{border:1px solid var(--ink);padding:8px 10px;background:var(--paper)}
+  .num small{display:block;font-size:11px;text-transform:uppercase}
+  .num strong{font-size:20px}
+  .say{margin-top:16px;border-left:6px solid var(--accent);background:#fff;padding:10px 14px}
+  .say b{font-family:ui-monospace,monospace;font-size:12px;text-transform:uppercase;color:var(--accent)}
+  #gdWarn{color:var(--bad);font-weight:700;font-family:ui-monospace,monospace;min-height:20px}
+  #grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  #grid100 div{aspect-ratio:1;border:1px solid #999}
+  .legend{font-family:ui-monospace,monospace;font-size:12px;margin-top:10px;line-height:1.7}
+  .sw{display:inline-block;width:12px;height:12px;border:1px solid var(--ink);vertical-align:-1px;margin-right:5px}
+  footer{border-top:3px solid var(--ink);padding:12px 24px;font-family:ui-monospace,monospace;font-size:12px}
+  code{font-family:ui-monospace,monospace;background:#e9e2d4;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ML Playground — Interactive Lab</h1>
+  <div class="sub">offline · no accounts · built for notebook 00 / 00b / 01</div>
+</header>
+<nav>
+  <button data-tab="gd" aria-selected="true">1 · Gradient descent</button>
+  <button data-tab="thr" aria-selected="false">2 · Threshold &amp; costs</button>
+  <button data-tab="over" aria-selected="false">3 · Overfitting</button>
+</nav>
+<main>
+
+<!-- ============ 1 GRADIENT DESCENT ============ -->
+<section id="tab-gd">
+  <h2>Gradient descent: fitting a line by walking downhill</h2>
+  <p>A model starts stupid: line <code>y = 0x + 0</code>. Each step nudges slope <code>m</code> and intercept <code>b</code> downhill on the loss (MSE). Learning rate controls step size. Too small: forever. Too big: explosion.</p>
+  <div class="mission"><b>Mission</b> Press <b>Play</b>. Then raise the learning rate until the loss explodes. Lower it back. Find the fastest rate that still converges. <span style="font-family:ui-monospace,monospace;font-size:13px">Dutch: leersnelheid bepaalt stapgrootte.</span></div>
+  <div class="grid">
+    <div>
+      <canvas id="gdCanvas" width="640" height="420"></canvas>
+      <div class="nums">
+        <div class="num"><small>Epoch</small><strong id="gdEpoch">0</strong></div>
+        <div class="num"><small>Loss (MSE)</small><strong id="gdLoss">—</strong></div>
+        <div class="num"><small>Slope m (true: 2.0)</small><strong id="gdM">0.00</strong></div>
+        <div class="num"><small>Intercept b (true: 3.0)</small><strong id="gdB">0.00</strong></div>
+      </div>
+      <div id="gdWarn" role="alert"></div>
+    </div>
+    <div class="panel">
+      <h3>Controls</h3>
+      <label>Learning rate <output id="lrOut">0.010</output></label>
+      <input type="range" id="lr" min="0.002" max="0.080" step="0.002" value="0.010">
+      <label>Noise in data <output id="noiseOut">2.0</output></label>
+      <input type="range" id="gdNoise" min="0" max="6" step="0.5" value="2">
+      <div class="row">
+        <button class="act" id="gdPlay">Play</button>
+        <button class="act light" id="gdStep">1 step</button>
+        <button class="act light" id="gdReset">Reset line</button>
+        <button class="act light" id="gdNew">New data</button>
+      </div>
+      <div class="say"><b>Say aloud</b><br>“Loss went down every step, so each update moved the line toward the points. When LR passed ~0.03…, the step overshot the valley and loss exploded.”</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 THRESHOLD ============ -->
+<section id="tab-thr" hidden>
+  <h2>Threshold &amp; costs: a model ranks, you decide</h2>
+  <p>Each patient gets a risk score 0–1 from a model. You pick the cut-off: score ≥ threshold → alarm. Moving it trades <b>missed cases</b> (FN, dangerous) against <b>false alarms</b> (FP, costly). Accuracy hides this trade. Costs expose it.</p>
+  <div class="mission"><b>Mission</b> Set “missed disease cost” to 20. Slide the threshold until total cost stops dropping. Then set cost to 1 and slide again. Notice the best threshold moves. Dutch: <span style="font-family:ui-monospace,monospace;font-size:13px">vals alarm vs gemiste ziekte.</span></div>
+  <div class="grid">
+    <div>
+      <div id="grid100" aria-label="100 patients coloured by outcome"></div>
+      <div class="legend">
+        <span class="sw" style="background:var(--good)"></span>TP caught &nbsp;
+        <span class="sw" style="background:#ddd"></span>TN cleared &nbsp;
+        <span class="sw" style="background:var(--accent)"></span>FP false alarm &nbsp;
+        <span class="sw" style="background:var(--ink)"></span>FN missed
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Controls</h3>
+      <label>Threshold <output id="thrOut">0.50</output></label>
+      <input type="range" id="thr" min="0.05" max="0.95" step="0.01" value="0.50">
+      <label>Cost of a miss (FN) <output id="fnCostOut">10</output></label>
+      <input type="range" id="fnCost" min="1" max="20" step="1" value="10">
+      <label>Cost of a false alarm (FP) <output id="fpCostOut">1</output></label>
+      <input type="range" id="fpCost" min="1" max="10" step="1" value="1">
+      <div class="row">
+        <button class="act light" id="rareBtn">Rare disease (10%)</button>
+        <button class="act light" id="commonBtn">Common (50%)</button>
+        <button class="act light" id="thrNew">New patients</button>
+      </div>
+      <div class="nums">
+        <div class="num"><small>TP caught</small><strong id="tp">–</strong></div>
+        <div class="num"><small>FN missed</small><strong id="fn">–</strong></div>
+        <div class="num"><small>FP alarms</small><strong id="fp">–</strong></div>
+        <div class="num"><small>TN cleared</small><strong id="tn">–</strong></div>
+        <div class="num"><small>Total cost</small><strong id="cost">–</strong></div>
+        <div class="num"><small>Accuracy (watch it lie)</small><strong id="acc">–</strong></div>
+      </div>
+      <div class="say"><b>Say aloud</b><br>“Lowering the threshold catches more disease but buys false alarms. With miss-cost 20 the cheap threshold sits low; with cost 1 it sits higher. The metric choice is a value choice, not math.”</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 OVERFITTING ============ -->
+<section id="tab-over" hidden>
+  <h2>Overfitting: memorising noise vs learning the shape</h2>
+  <p>A polynomial of degree <code>d</code> bends <code>d</code> times. Low degree: too stiff, misses the shape (underfit). High degree on few noisy points: perfect on train, garbage on test (overfit). Test error is the judge that never saw the training data.</p>
+  <div class="mission"><b>Mission</b> Raise degree to 9. Watch the curve snake through blue train points and miss orange test points. Lower degree until test error bottoms out. That degree is the honest one. Dutch: <span style="font-family:ui-monospace,monospace;font-size:13px">te veel aanpassen op ruis = overfitting.</span></div>
+  <div class="grid">
+    <div>
+      <canvas id="ovCanvas" width="640" height="420"></canvas>
+      <div class="legend"><span class="sw" style="background:#1d4ed8"></span>train (18 pts, fitted) &nbsp; <span class="sw" style="background:var(--accent)"></span>test (40 pts, never fitted) &nbsp; <span class="sw" style="background:#fff"></span>curve</div>
+    </div>
+    <div class="panel">
+      <h3>Controls</h3>
+      <label>Polynomial degree <output id="degOut">1</output></label>
+      <input type="range" id="deg" min="1" max="9" step="1" value="1">
+      <label>Noise <output id="ovNoiseOut">0.25</output></label>
+      <input type="range" id="ovNoise" min="0" max="0.6" step="0.05" value="0.25">
+      <div class="row"><button class="act light" id="ovNew">New data</button></div>
+      <div class="nums">
+        <div class="num"><small>Train error (MSE)</small><strong id="trErr">–</strong></div>
+        <div class="num"><small>Test error (MSE)</small><strong id="teErr">–</strong></div>
+      </div>
+      <p style="font-family:ui-monospace,monospace;font-size:13px">Rule: pick the degree by TEST error, never train error. Train error almost always falls as degree rises.</p>
+      <div class="say"><b>Say aloud</b><br>“Degree 9 memorised the noise in the 18 train points, so test error exploded. The split from notebook 00b exists to catch exactly this.”</div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Next after this lab: notebook 01, section 2 — your models need the same honesty: report test AUC, FN and FP, not train scores. · <code>uv run jupyter lab</code></footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* tabs */
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected","false"));
+  b.setAttribute("aria-selected","true");
+  ["gd","thr","over"].forEach(t=>$("tab-"+t).hidden = t!==b.dataset.tab);
+}));
+
+/* ---------- 1 gradient descent ---------- */
+const gd = {pts:[], m:0, b:0, epoch:0, timer:null, seed:7, loss0:null};
+function gdNewData(){
+  const r = rng(gd.seed), noise = +$("gdNoise").value, pts=[];
+  for(let i=0;i<28;i++){ const x = r()*10; pts.push([x, 2*x + 3 + gauss(r)*noise]); }
+  gd.pts = pts; gdResetLine(); drawGD();
+}
+function gdResetLine(){ gd.m=0; gd.b=0; gd.epoch=0; gd.loss0=null; gdWarn(""); gdStop(); gdUpdate(); }
+function gdLoss(m,b){ return gd.pts.reduce((s,[x,y])=>{const e=m*x+b-y;return s+e*e},0)/gd.pts.length; }
+function gdStep(){
+  const lr=+$("lr").value, n=gd.pts.length;
+  let dm=0, db=0;
+  for(const [x,y] of gd.pts){ const e=gd.m*x+gd.b-y; dm+=e*x; db+=e; }
+  gd.m -= lr*2*dm/n; gd.b -= lr*2*db/n; gd.epoch++;
+  if(gd.loss0===null) gd.loss0 = gdLoss(gd.m,gd.b);
+  const L = gdLoss(gd.m,gd.b);
+  drawGD();
+  if(!isFinite(L) || L > (gd.loss0||1)*20 + 100){ gdStop(); gdWarn("DIVERGED. Loss exploded — learning rate too high. Lower it and press Reset line."); }
+}
+function gdUpdate(){
+  $("gdEpoch").textContent = gd.epoch;
+  $("gdLoss").textContent = gdLoss(gd.m,gd.b).toFixed(1);
+  $("gdM").textContent = gd.m.toFixed(2);
+  $("gdB").textContent = gd.b.toFixed(2);
+}
+function gdWarn(t){ $("gdWarn").textContent=t; }
+function gdStop(){ if(gd.timer){clearInterval(gd.timer); gd.timer=null; $("gdPlay").textContent="Play";} }
+function drawGD(){
+  const c=$("gdCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
+  const X=v=>pad+v/10.5*(W-2*pad), Y=v=>H-pad-clamp(v,-4,32)/36*(H-2*pad);
+  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.strokeStyle="#bbb"; g.lineWidth=1;
+  for(let y=0;y<=30;y+=10){g.beginPath();g.moveTo(pad,Y(y));g.lineTo(W-pad,Y(y));g.stroke();}
+  g.strokeStyle="#d9481c"; g.lineWidth=3; g.beginPath();
+  g.moveTo(X(0),Y(gd.b)); g.lineTo(X(10),Y(gd.m*10+gd.b)); g.stroke();
+  g.fillStyle="#1d4ed8";
+  for(const [x,y] of gd.pts){ g.beginPath(); g.arc(X(x),Y(y),4,0,7); g.fill(); }
+  g.fillStyle="#111"; g.font="12px monospace";
+  g.fillText("x (0-10)", W-pad-60, H-10); g.fillText("y", 8, pad+4);
+  gdUpdate();
+}
+$("gdPlay").addEventListener("click",()=>{
+  if(gd.timer){ gdStop(); return; }
+  $("gdPlay").textContent="Pause"; gd.timer=setInterval(gdStep,110);
+});
+$("gdStep").addEventListener("click",gdStep);
+$("gdReset").addEventListener("click",()=>{gdResetLine(); drawGD();});
+$("gdNew").addEventListener("click",()=>{gd.seed+=13; gdNewData();});
+$("lr").addEventListener("input",e=>{$("lrOut").textContent=(+e.target.value).toFixed(3)});
+$("gdNoise").addEventListener("input",e=>{$("noiseOut").textContent=(+e.target.value).toFixed(1); gd.seed+=3; gdNewData();});
+gdNewData();
+
+/* ---------- 2 threshold ---------- */
+const thrS = {patients:[], seed:11};
+function thrGen(rate){
+  const r=rng(thrS.seed), noise=+thrS.seed, P=[];
+  for(let i=0;i<100;i++){
+    const sick = r() < rate;
+    const p = clamp(sick ? 0.68+gauss(r)*0.18 : 0.32+gauss(r)*0.18, 0.01, 0.99);
+    P.push({sick, p});
+  }
+  thrS.patients=P; thrUpdate();
+}
+function thrUpdate(){
+  const t=+$("thr").value, fnC=+$("fnCost").value, fpC=+$("fpCost").value;
+  let tp=0,fn=0,fp=0,tn=0; const cells=[];
+  for(const pt of thrS.patients){
+    const alarm = pt.p >= t;
+    let kind;
+    if(pt.sick&&alarm){tp++;kind="var(--good)"} else if(pt.sick){fn++;kind="var(--ink)"}
+    else if(alarm){fp++;kind="var(--accent)"} else {tn++;kind="#ddd"}
+    cells.push(kind);
+  }
+  $("grid100").innerHTML = cells.map(k=>`<div style="background:${k}"></div>`).join("");
+  $("tp").textContent=tp; $("fn").textContent=fn; $("fp").textContent=fp; $("tn").textContent=tn;
+  $("cost").textContent = fn*fnC + fp*fpC;
+  $("acc").textContent = ((tp+tn)) + "%";
+  $("thrOut").textContent=t.toFixed(2); $("fnCostOut").textContent=fnC; $("fpCostOut").textContent=fpC;
+}
+["thr","fnCost","fpCost"].forEach(id=>$(id).addEventListener("input",thrUpdate));
+$("rareBtn").addEventListener("click",()=>thrGen(0.10));
+$("commonBtn").addEventListener("click",()=>thrGen(0.50));
+$("thrNew").addEventListener("click",()=>{thrS.seed+=7; thrGen(thrS.patients.filter(p=>p.sick).length/100||0.3);});
+thrGen(0.30);
+
+/* ---------- 3 overfitting ---------- */
+const ov={train:[],test:[],seed:5,w:null};
+function ovTrue(x){ return Math.sin(2*x)+0.4*x; }
+function ovNewData(){
+  const r=rng(ov.seed), nz=+$("ovNoise").value;
+  ov.train=[]; ov.test=[];
+  for(let i=0;i<18;i++){const x=-1+2*r(); ov.train.push([x, ovTrue(x)+gauss(r)*nz]);}
+  for(let i=0;i<40;i++){const x=-1+2*r(); ov.test.push([x, ovTrue(x)+gauss(r)*nz]);}
+  ovFit();
+}
+function solve(A,b){
+  const n=b.length, M=A.map((row,i)=>[...row,b[i]]);
+  for(let c=0;c<n;c++){
+    let piv=c; for(let r2=c+1;r2<n;r2++) if(Math.abs(M[r2][c])>Math.abs(M[piv][c])) piv=r2;
+    [M[c],M[piv]]=[M[piv],M[c]];
+    const d=M[c][c]||1e-10;
+    for(let r2=0;r2<n;r2++){ if(r2===c)continue; const f=M[r2][c]/d; for(let k=c;k<=n;k++) M[r2][k]-=f*M[c][k]; }
+  }
+  return M.map((row,i)=>row[n]/(M[i][i]||1e-10));
+}
+function ovFit(){
+  const d=+$("deg").value, n=d+1, A=Array.from({length:n},()=>Array(n).fill(0)), b=Array(n).fill(0);
+  for(const [x,y] of ov.train){
+    const powers=Array.from({length:n},(_,k)=>Math.pow(x,k));
+    for(let i=0;i<n;i++){ b[i]+=powers[i]*y; for(let j=0;j<n;j++) A[i][j]+=powers[i]*powers[j]; }
+  }
+  for(let i=0;i<n;i++) A[i][i]+=1e-8;
+  ov.w=solve(A,b);
+  const mse=pts=>pts.reduce((s,[x,y])=>{let p=0,pw=1;for(const w of ov.w){p+=w*pw;pw*=x}return s+(p-y)*(p-y)},0)/pts.length;
+  $("trErr").textContent=mse(ov.train).toFixed(3);
+  $("teErr").textContent=mse(ov.test).toFixed(3);
+  $("degOut").textContent=d;
+  drawOv();
+}
+function drawOv(){
+  const c=$("ovCanvas"), g=c.getContext("2d"), W=c.width, H=c.height, pad=36;
+  const X=v=>pad+(v+1)/2*(W-2*pad), Y=v=>H/2-clamp(v,-3,3)/6*(H-2*pad);
+  g.clearRect(0,0,W,H); g.strokeStyle="#111"; g.lineWidth=2; g.strokeRect(pad,pad,W-2*pad,H-2*pad);
+  g.strokeStyle="#bbb"; g.lineWidth=1; g.beginPath(); g.moveTo(pad,Y(0)); g.lineTo(W-pad,Y(0)); g.stroke();
+  g.strokeStyle="#111"; g.lineWidth=3; g.beginPath();
+  for(let i=0;i<=100;i++){
+    const x=-1+2*i/100; let p=0,pw=1; for(const w of ov.w){p+=w*pw;pw*=x}
+    const px=X(x), py=Y(p); i?g.lineTo(px,py):g.moveTo(px,py);
+  }
+  g.stroke();
+  g.fillStyle="#d9481c";
+  for(const [x,y] of ov.test){ g.beginPath(); g.arc(X(x),Y(y),3.5,0,7); g.fill(); }
+  g.fillStyle="#1d4ed8";
+  for(const [x,y] of ov.train){ g.beginPath(); g.arc(X(x),Y(y),5,0,7); g.fill(); }
+  g.fillStyle="#111"; g.font="12px monospace"; g.fillText("x (-1 to 1)", W-pad-80, H-10);
+}
+$("deg").addEventListener("input",ovFit);
+$("ovNoise").addEventListener("input",e=>{$("ovNoiseOut").textContent=(+e.target.value).toFixed(2); ov.seed+=3; ovNewData();});
+$("ovNew").addEventListener("click",()=>{ov.seed+=11; ovNewData();});
+ovNewData();
+</script>
+</body>
+</html>

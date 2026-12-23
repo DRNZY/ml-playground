@@ -10,6 +10,9 @@ uv sync          # creates .venv from pyproject.toml (first time only)
 uv run jupyter lab
 ```
 
+**Interactive lab (no install, works offline):** open `interactive/index.html` in a browser.
+Three experiments with missions, tied to the notebooks: gradient descent (learning-rate explosion), threshold & costs (FN vs FP trade-off), overfitting (degree 1–9, train vs test error).
+
 ## Rules — non-negotiable
 
 1. **25-minute blocks.** One block = one numbered section. Stop at the timer, note where you stopped.
