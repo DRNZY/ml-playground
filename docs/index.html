@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ML Playground — Learn machine learning from zero</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; line-height: 1.5; }
+  body { background: #0a0a0a; color: #f0f0f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  header { border-bottom: 2px solid #f0f0f0; padding: 2rem 1rem; max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 2.5rem; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 0.5rem; }
+  p.sub { font-size: 1rem; color: #888; margin-top: 0.25rem; }
+  main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+  .lesson { border: 1px solid #222; padding: 1.5rem; margin-bottom: 1rem; border-radius: 0; background: #111; }
+  .lesson h2 { font-size: 1.25rem; margin-bottom: 0.25rem; }
+  .lesson .sub { font-size: 0.9rem; color: #666; margin-bottom: 0.75rem; }
+  .lesson a { display: inline-block; border: 1px solid #444; padding: 0.4rem 0.8rem; text-decoration: none; color: #f0f0f0; font-size: 0.85rem; }
+  .lesson a:hover { background: #222; border-color: #f0f0f0; }
+  .status { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #f0f0f0; margin-top: 0.5rem; }
+  .status.done { color: #f0f0f0; }
+  footer { border-top: 1px solid #222; padding: 2rem 1rem; max-width: 720px; margin: 0 auto; font-size: 0.8rem; color: #555; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ML Playground</h1>
+  <p class="sub">Learn machine learning from zero — notebooks, exercises, and the plan.</p>
+</header>
+<main>
+  <h2>Lessons</h2>
+  <div id="lessons"></div>
+</main>
+<footer>
+  <p>No accounts. No ads. Built in public.</p>
+</footer>
+<script>
+fetch('lessons.json')
+  .then(r => r.json())
+  .then(data => {
+    const container = document.getElementById('lessons');
+    data.lessons.forEach(lesson => {
+      const el = document.createElement('div');
+      el.className = 'lesson';
+      el.innerHTML = `
+        <h2>${lesson.title}</h2>
+        <p class="sub">${lesson.subtitle}</p>
+        <a href="${lesson.notebook}" target="_blank">Open notebook</a>
+        <div class="status status-${lesson.status}">${lesson.status}</div>
+      `;
+      container.appendChild(el);
+    });
+  })
+  .catch(err => {
+    document.getElementById('lessons').innerHTML = '<p style="color:#f00;">Failed to load lessons.</p>';
+    console.error(err);
+  });
+</script>
+</body>
+</html>
