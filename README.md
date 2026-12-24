@@ -11,7 +11,7 @@ uv run jupyter lab
 
 ## Plan
 
-- [ ] **Step -1 (start here):** `00-start-here/00_first_steps.ipynb` — bare beginning: cells, variables, lists, functions, NumPy, pandas, first plot. Assumes zero Python.
+- [x] **Step -1 (done):** `00-start-here/00_first_steps.ipynb` — bare beginning: cells, variables, lists, functions, NumPy, pandas, first plot. Assumes zero Python.
 
 - [ ] **Step 0 (wks 1-3):** Python-for-data fluency in notebooks (pandas/NumPy/plots).
   Rule: AI generates -> retype from scratch -> explain aloud.
