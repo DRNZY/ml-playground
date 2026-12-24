@@ -4,14 +4,14 @@
       "id": "start-here",
       "title": "Start Here",
       "subtitle": "Bare beginning — cells, variables, lists, functions, NumPy, pandas, first plot.",
-      "notebook": "00-start-here/00_first_steps.ipynb",
+      "notebook": "00-first-steps.ipynb",
       "status": "done"
     },
     {
       "id": "first-model",
       "title": "First Model",
       "subtitle": "Breast cancer diagnosis — framing, EDA, baseline, model, metrics, error analysis.",
-      "notebook": "01-first-model/first_model.ipynb",
+      "notebook": "first-model.ipynb",
       "status": "done"
     }
   ]
