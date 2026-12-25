@@ -2,34 +2,158 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ML Playground — Learn machine learning from zero</title>
+<title>ML Playground</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Learn machine learning from zero. Notebooks, exercises, and the plan.">
 <style>
+  :root {
+    --bg: #0b0c0d;
+    --surface: #141517;
+    --raised: #1c1d20;
+    --hairline: #26272a;
+    --text: #ededed;
+    --text-dim: #85858b;
+    --accent: #e7e7e7;
+    --accent-text: #0a0b0c;
+    --radius: 10px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { font-size: 16px; line-height: 1.5; }
-  body { background: #0a0a0a; color: #f0f0f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  header { border-bottom: 2px solid #f0f0f0; padding: 2rem 1rem; max-width: 720px; margin: 0 auto; }
-  h1 { font-size: 2.5rem; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 0.5rem; }
-  p.sub { font-size: 1rem; color: #888; margin-top: 0.25rem; }
-  main { max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-  .lesson { border: 1px solid #222; padding: 1.5rem; margin-bottom: 1rem; border-radius: 0; background: #111; }
-  .lesson h2 { font-size: 1.25rem; margin-bottom: 0.25rem; }
-  .lesson .sub { font-size: 0.9rem; color: #666; margin-bottom: 0.75rem; }
-  .lesson a { display: inline-block; border: 1px solid #444; padding: 0.4rem 0.8rem; text-decoration: none; color: #f0f0f0; font-size: 0.85rem; }
-  .lesson a:hover { background: #222; border-color: #f0f0f0; }
-  .status { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #f0f0f0; margin-top: 0.5rem; }
-  .status.done { color: #f0f0f0; }
-  footer { border-top: 1px solid #222; padding: 2rem 1rem; max-width: 720px; margin: 0 auto; font-size: 0.8rem; color: #555; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    border-bottom: 1px solid var(--hairline);
+    padding: 32px 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  p.sub {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .lessons {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .lessons { grid-template-columns: 1fr 1fr; }
+  }
+  .lesson {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius);
+    padding: 24px;
+    transition: border-color 140ms var(--ease), background 140ms var(--ease), box-shadow 140ms var(--ease);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .lesson::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+    padding: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 140ms var(--ease);
+    pointer-events: none;
+  }
+  .lesson:hover {
+    border-color: transparent;
+    background: var(--raised);
+  }
+  .lesson:hover::before { opacity: 1; }
+  .lesson:active {
+    transform: scale(0.98);
+    transition-duration: 80ms;
+  }
+  .lesson h2 {
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+  .lesson p {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .lesson a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: 12px;
+    transition: border-color 140ms var(--ease), color 140ms var(--ease);
+  }
+  .lesson a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .lesson a::after {
+    content: "\00bb";
+    font-size: 14px;
+    line-height: 1;
+  }
+  .status {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-top: 8px;
+  }
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding: 32px 24px;
+    max-width: 1440px;
+    margin: 0 auto;
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>ML Playground</h1>
-  <p class="sub">Learn machine learning from zero — notebooks, exercises, and the plan.</p>
+  <p class="sub">Learn machine learning from zero. Notebooks, exercises, and the plan.</p>
 </header>
 <main>
-  <h2>Lessons</h2>
-  <div id="lessons"></div>
+  <div class="lessons" id="lessons"></div>
 </main>
 <footer>
   <p>No accounts. No ads. Built in public.</p>
@@ -44,9 +168,9 @@ fetch('lessons.json')
       el.className = 'lesson';
       el.innerHTML = `
         <h2>${lesson.title}</h2>
-        <p class="sub">${lesson.subtitle}</p>
-        <a href="${lesson.notebook}" target="_blank">Open notebook</a>
-        <div class="status status-${lesson.status}">${lesson.status}</div>
+        <p>${lesson.subtitle}</p>
+        <a href="${lesson.notebook}" target="_blank" class="mono">Open notebook</a>
+        <div class="status">${lesson.status}</div>
       `;
       container.appendChild(el);
     });
